@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trade with Plan - Your Gateway to Systematic Trading</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-light: #ffffff;
+            --text-light: #111827;
+            --bg-dark: #0a0a0a;
+            --text-dark: #f9fafb;
+            --primary-red: #ef4444;
+            --primary-red-dark: #dc2626;
+            --card-light: #f3f4f6;
+            --card-dark: #1c1c1e;
+            --border-light: #e5e7eb;
+            --border-dark: #374151;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .light {
+            background-color: var(--bg-light);
+            color: var(--text-light);
+        }
+        .dark {
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+        }
+        #chart-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* UPDATED: Increased opacity for better readability in light mode */
+        .light .glass-card {
+            background: rgba(243, 244, 246, 0.85);
+            border: 1px solid rgba(229, 231, 235, 0.9);
+        }
+        .btn-primary {
+            background-color: var(--primary-red);
+            color: white;
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-red-dark);
+            transform: translateY(-2px) translateZ(5px);
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.2);
+        }
+        .section-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .section-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .dark .section-card:hover {
+            box-shadow: 0 15px 30px rgba(239, 68, 68, 0.1);
+        }
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 50%;
+            background-color: var(--primary-red);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInAnimation 0.8s ease-out forwards;
+        }
+        @keyframes fadeInAnimation {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="dark">
+
+    <!-- Background Chart -->
+    <div id="chart-container"></div>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" id="navbar">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <a href="#" class="text-2xl font-bold tracking-tighter">
+                    Trade<span class="text-red-500">with</span>Plan
+                </a>
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#about" class="nav-link font-medium">About</a>
+                    <a href="#modules" class="nav-link font-medium">Modules</a>
+                    <a href="#testimonials" class="nav-link font-medium">Testimonials</a>
+                    <a href="#pricing" class="nav-link font-medium">Pricing</a>
+                </nav>
+                <div class="flex items-center space-x-4">
+                    <button id="theme-toggle" class="p-2 rounded-full focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-gray-800 dark:focus:ring-offset-black">
+                        <!-- Sun Icon -->
+                        <svg id="theme-icon-light" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <!-- Moon Icon -->
+                        <svg id="theme-icon-dark" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+                    <a href="#pricing" class="btn-primary font-bold py-2 px-6 rounded-lg shadow-lg">Get Started</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- Hero Section -->
+        <section id="home" class="min-h-screen flex items-center justify-center text-center px-4 pt-24">
+            <div class="hero-content max-w-4xl mx-auto">
+                <h1 class="text-5xl md:text-7xl font-extrabold tracking-tighter mb-6 fade-in" style="animation-delay: 0.2s;">
+                    Stop Guessing. Start <span class="text-red-500">Trading with a Plan.</span>
+                </h1>
+                <!-- UPDATED: Changed light:text-gray-600 to light:text-gray-700 for better contrast -->
+                <p class="text-lg md:text-xl max-w-2xl mx-auto mb-10 fade-in text-gray-300 dark:text-gray-300 light:text-gray-700" style="animation-delay: 0.4s;">
+                    Empowering traders to achieve consistency and profitability through structured planning and disciplined execution. Founded by <span class="font-semibold text-red-400">Naveen</span>.
+                </p>
+                <div class="fade-in" style="animation-delay: 0.6s;">
+                    <a href="#modules" class="btn-primary text-xl font-bold py-4 px-10 rounded-xl shadow-xl">Explore Our Tools</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-20 sm:py-32">
+            <div class="container mx-auto px-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div class="fade-in">
+                        <img src="https://placehold.co/600x600/1c1c1e/ef4444?text=Naveen" alt="Naveen, Founder" class="rounded-2xl shadow-2xl w-full max-w-md mx-auto object-cover"
+                        onerror="this.onerror=null;this.src='https://placehold.co/600x600/1c1c1e/ef4444?text=Naveen';">
+                    </div>
+                    <div class="fade-in" style="animation-delay: 0.2s;">
+                        <h2 class="text-4xl font-bold tracking-tight mb-4">Meet Your Mentor, Naveen</h2>
+                        <p class="text-red-500 text-lg font-semibold mb-6">Founder & Head Trader</p>
+                        <!-- UPDATED: Changed light:text-gray-600 to light:text-gray-700 for better contrast -->
+                        <p class="mb-6 text-lg text-gray-400 dark:text-gray-400 light:text-gray-700">
+                            With over a decade of experience in the financial markets, Naveen founded "Trade with Plan" to combat the biggest enemy of traders: emotional decision-making. His philosophy is simple: a well-defined plan is the only path to long-term success.
+                        </p>
+                        <p class="text-lg text-gray-400 dark:text-gray-400 light:text-gray-700">
+                            Our mission is to provide you with the exact tools, strategies, and community support that Naveen used to transform his own trading career. We're not just a platform; we're your partner in discipline.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modules Section -->
+        <section id="modules" class="py-20 sm:py-32 bg-gray-900/10 dark:bg-gray-900/10 light:bg-gray-50">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-bold tracking-tight">The Trader's Ultimate Toolkit</h2>
+                    <!-- UPDATED: Changed light:text-gray-600 to light:text-gray-700 for better contrast -->
+                    <p class="mt-4 text-lg text-gray-400 dark:text-gray-400 light:text-gray-700 max-w-2xl mx-auto">Everything you need to Learn, Plan, Trade, and Review like a professional.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Module Card 1 -->
+                    <div class="section-card p-8 rounded-2xl bg-card-dark dark:bg-card-dark light:bg-card-light border border-border-dark dark:border-border-dark light:border-border-light fade-in">
+                        <div class="bg-red-500/10 p-3 rounded-full w-16 h-16 flex items-center justify-center mb-6">
+                           <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Trading Plan Builder</h3>
+                        <!-- UPDATED: Changed light:text-gray-600 to light:text-gray-700 for better contrast -->
+                        <p class="text-gray-400 dark:text-gray-400 light:text-gray-700">Create a rock-solid, personalized trading plan with our step-by-step wizard.</p>
+                    </div>
+                    <!-- Module Card 2 -->
+                    <div class="section-card p-8 rounded-2xl bg-card-dark dark:bg-card-dark light:bg-card-light border border-border-dark dark:border-border-dark light:border-border-light fade-in" style="animation-delay: 0.1s;">
+                        <div class="bg-red-500/10 p-3 rounded-full w-16 h-16 flex items-center justify-center mb-6">
+                            <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Smart Trade Journal</h3>
+                        <p class="text-gray-400 dark:text-gray-400 light:text-gray-700">Log your trades, analyze your performance, and find your winning edge with data.</p>
+                    </div>
+                    <!-- Module Card 3 -->
+                    <div class="section-card p-8 rounded-2xl bg-card-dark dark:bg-card-dark light:bg-card-light border border-border-dark dark:border-border-dark light:border-border-light fade-in" style="animation-delay: 0.2s;">
+                        <div class="bg-red-500/10 p-3 rounded-full w-16 h-16 flex items-center justify-center mb-6">
+                            <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Strategy Library</h3>
+                        <p class="text-gray-400 dark:text-gray-400 light:text-gray-700">Access proven, backtested trading strategies for any market condition.</p>
+                    </div>
+                    <!-- Module Card 4 -->
+                    <div class="section-card p-8 rounded-2xl bg-card-dark dark:bg-card-dark light:bg-card-light border border-border-dark dark:border-border-dark light:border-border-light fade-in" style="animation-delay: 0.3s;">
+                        <div class="bg-red-500/10 p-3 rounded-full w-16 h-16 flex items-center justify-center mb-6">
+                            <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Community Forum</h3>
+                        <p class="text-gray-400 dark:text-gray-400 light:text-gray-700">Connect with like-minded traders, share insights, and stay accountable.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Testimonials Section -->
+        <section id="testimonials" class="py-20 sm:py-32">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-bold tracking-tight">Trusted by Traders Worldwide</h2>
+                    <!-- UPDATED: Changed light:text-gray-600 to light:text-gray-700 for better contrast -->
+                    <p class="mt-4 text-lg text-gray-400 dark:text-gray-400 light:text-gray-700 max-w-2xl mx-auto">See how our members transformed their trading.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Testimonial Card 1 -->
+                    <div class="glass-card p-8 rounded-2xl fade-in">
+                        <div class="flex items-center mb-4">
+                            <img src="https://placehold.co/48x48/333/fff?text=A" class="w-12 h-12 rounded-full mr-4" alt="User Avatar">
+                            <div>
+                                <h4 class="font-bold">Ankit S.</h4>
+                                <p class="text-sm text-red-400">Consistent Profitability</p>
+                            </div>
+                        </div>
+                        <!-- UPDATED: Changed light:text-gray-700 to light:text-gray-800 for better contrast -->
+                        <p class="text-gray-300 dark:text-gray-300 light:text-gray-800">"The trading plan builder was a game-changer. For the first time, I feel in complete control of my trades. My P/L has never been more consistent."</p>
+                    </div>
+                    <!-- Testimonial Card 2 -->
+                    <div class="glass-card p-8 rounded-2xl fade-in" style="animation-delay: 0.1s;">
+                        <div class="flex items-center mb-4">
+                            <img src="https://placehold.co/48x48/333/fff?text=P" class="w-12 h-12 rounded-full mr-4" alt="User Avatar">
+                            <div>
+                                <h4 class="font-bold">Priya M.</h4>
+                                <p class="text-sm text-red-400">Discipline Mastered</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-300 dark:text-gray-300 light:text-gray-800">"I used to revenge trade a lot. The journal helped me identify my psychological triggers. Naveen's guidance in the community is priceless."</p>
+                    </div>
+                    <!-- Testimonial Card 3 -->
+                    <div class="glass-card p-8 rounded-2xl fade-in" style="animation-delay: 0.2s;">
+                        <div class="flex items-center mb-4">
+                            <img src="https://placehold.co/48x48/333/fff?text=R" class="w-12 h-12 rounded-full mr-4" alt="User Avatar">
+                            <div>
+                                <h4 class="font-bold">Rahul V.</h4>
+                                <p class="text-sm text-red-400">Clarity & Confidence</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-300 dark:text-gray-300 light:text-gray-800">"The strategy library gave me the clarity I was missing. I'm no longer jumping from one indicator to another. Highly recommended."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section id="pricing" class="py-20 sm:py-32 bg-gray-900/10 dark:bg-gray-900/10 light:bg-gray-50">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-bold tracking-tight">Find Your Perfect Plan</h2>
+                    <!-- UPDATED: Changed light:text-gray-600 to light:text-gray-700 for better contrast -->
+                    <p class="mt-4 text-lg text-gray-400 dark:text-gray-400 light:text-gray-700 max-w-2xl mx-auto">Start for free, then upgrade to unlock your full potential.</p>
+                </div>
+                <div class="flex flex-col lg:flex-row justify-center items-center gap-8">
+                    <!-- Pricing Card 1: Free -->
+                    <div class="section-card w-full max-w-md p-8 rounded-2xl bg-card-dark dark:bg-card-dark light:bg-card-light border border-border-dark dark:border-border-dark light:border-border-light fade-in">
+                        <h3 class="text-2xl font-bold mb-2">Explorer</h3>
+                        <!-- UPDATED: Changed light:text-gray-600 to light:text-gray-700 for better contrast -->
+                        <p class="text-gray-400 dark:text-gray-400 light:text-gray-700 mb-6">Get a taste of systematic trading.</p>
+                        <p class="text-4xl font-extrabold mb-6">Free</p>
+                        <!-- UPDATED: Changed light:text-gray-700 to light:text-gray-800 for better contrast -->
+                        <ul class="space-y-4 mb-8 text-gray-300 dark:text-gray-300 light:text-gray-800">
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Basic Trade Journal</li>
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Position Size Calculator</li>
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Limited Strategy Access</li>
+                        </ul>
+                        <button class="w-full py-3 px-6 rounded-lg font-semibold border-2 border-red-500 text-red-500 hover:bg-red-500 hover:text-white transition-colors duration-300">Start Exploring</button>
+                    </div>
+                    <!-- Pricing Card 2: Premium -->
+                    <div class="section-card w-full max-w-md p-8 rounded-2xl bg-card-dark dark:bg-card-dark light:bg-card-light border-2 border-red-500 shadow-2xl shadow-red-500/10 fade-in" style="animation-delay: 0.1s;">
+                        <p class="text-red-400 font-bold mb-2">MOST POPULAR</p>
+                        <h3 class="text-2xl font-bold mb-2">Pro Trader</h3>
+                        <p class="text-gray-400 dark:text-gray-400 light:text-gray-700 mb-6">The complete toolkit for serious traders.</p>
+                        <!-- UPDATED: Added light:text-gray-500 to the price suffix for visibility -->
+                        <p class="text-4xl font-extrabold mb-6">₹999<span class="text-lg font-medium text-gray-400 light:text-gray-500">/month</span></p>
+                        <ul class="space-y-4 mb-8 text-gray-300 dark:text-gray-300 light:text-gray-800">
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Trading Plan Builder</li>
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Smart Trade Journal & Analytics</li>
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Full Strategy Library</li>
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Premium Community Access</li>
+                            <li class="flex items-center"><svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>Direct Mentorship Q&A</li>
+                        </ul>
+                        <button class="btn-primary w-full py-3 px-6 rounded-lg font-semibold shadow-lg">Become a Pro</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-12">
+        <div class="container mx-auto px-6 text-center text-gray-500">
+            <p>&copy; 2024 Trade with Plan. All Rights Reserved.</p>
+            <p class="mt-2">Built with discipline by Naveen.</p>
+            <div class="flex justify-center space-x-6 mt-6">
+                <a href="#" class="hover:text-red-500 transition-colors">Twitter</a>
+                <a href="#" class="hover:text-red-500 transition-colors">YouTube</a>
+                <a href="#" class="hover:text-red-500 transition-colors">Telegram</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- THEME TOGGLE ---
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+        const html = document.documentElement;
+        const themeIconLight = document.getElementById('theme-icon-light');
+        const themeIconDark = document.getElementById('theme-icon-dark');
+        let currentChart = null; // Keep a reference to the chart instance
+
+        themeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            html.classList.toggle('light');
+            body.classList.toggle('dark');
+            body.classList.toggle('light');
+            
+            const isDark = html.classList.contains('dark');
+            themeIconLight.classList.toggle('hidden', isDark);
+            themeIconDark.classList.toggle('hidden', !isDark);
+
+            // Re-render chart with new theme
+            setupChart(isDark);
+        });
+
+        // --- NAVBAR SCROLL EFFECT ---
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-gray-950/50', 'dark:bg-gray-950/50', 'light:bg-white/80', 'backdrop-blur-lg', 'shadow-lg');
+            } else {
+                navbar.classList.remove('bg-gray-950/50', 'dark:bg-gray-950/50', 'light:bg-white/80', 'backdrop-blur-lg', 'shadow-lg');
+            }
+        });
+
+        // --- FADE-IN ANIMATION ON SCROLL ---
+        const faders = document.querySelectorAll('.fade-in');
+        const appearOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+        const appearOnScroll = new IntersectionObserver(function(entries, appearOnScroll) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) {
+                    return;
+                } else {
+                    entry.target.style.animationPlayState = 'running';
+                    appearOnScroll.unobserve(entry.target);
+                }
+            });
+        }, appearOptions);
+
+        faders.forEach(fader => {
+            fader.style.animationPlayState = 'paused';
+            appearOnScroll.observe(fader);
+        });
+
+
+        // --- INTERACTIVE TRADING CHART (MARKUP STYLE) ---
+        // FIX: Renamed function from createChart to setupChart to avoid potential naming conflicts.
+        function setupChart(isDark) {
+            const chartContainer = document.getElementById('chart-container');
+            // If a chart instance exists, remove it before creating a new one
+            if (currentChart) {
+                currentChart.remove();
+                currentChart = null;
+            }
+
+            const chartOptions = {
+                width: chartContainer.clientWidth,
+                height: chartContainer.clientHeight,
+                layout: {
+                    backgroundColor: 'transparent',
+                    textColor: isDark ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)',
+                },
+                grid: {
+                    vertLines: { visible: false },
+                    horzLines: { visible: false },
+                },
+                crosshair: {
+                    vertLine: { visible: false },
+                    horzLine: { visible: false },
+                },
+                rightPriceScale: { visible: false },
+                timeScale: { visible: false },
+                handleScroll: false,
+                handleScale: false,
+            };
+
+            currentChart = LightweightCharts.createChart(chartContainer, chartOptions);
+
+            const areaSeries = currentChart.addAreaSeries({
+                lineColor: isDark ? 'rgba(239, 68, 68, 0.7)' : 'rgba(239, 68, 68, 0.7)',
+                topColor: isDark ? 'rgba(239, 68, 68, 0.3)' : 'rgba(239, 68, 68, 0.2)',
+                bottomColor: 'rgba(239, 68, 68, 0)',
+                lineWidth: 2,
+                priceLineVisible: false,
+                lastValueVisible: false,
+            });
+
+            // Add "mark" lines to simulate analysis
+            areaSeries.createPriceLine({
+                price: 115.0,
+                color: isDark ? '#B91C1C' : '#F87171',
+                lineWidth: 1,
+                lineStyle: LightweightCharts.LineStyle.Dashed,
+                axisLabelVisible: false,
+            });
+             areaSeries.createPriceLine({
+                price: 95.0,
+                color: isDark ? '#047857' : '#34D399',
+                lineWidth: 1,
+                lineStyle: LightweightCharts.LineStyle.Dashed,
+                axisLabelVisible: false,
+            });
+
+            // Generate smooth, random data for the area chart
+            function generateData() {
+                const data = [];
+                let time = new Date(2023, 0, 1).getTime() / 1000;
+                let value = 100;
+                for (let i = 0; i < 200; i++) {
+                    value += (Math.random() - 0.49) * 2.5;
+                    data.push({ time, value });
+                    time += 24 * 60 * 60; // Add one day
+                }
+                return data;
+            }
+
+            let chartData = generateData();
+            areaSeries.setData(chartData);
+            
+            // Animate the chart smoothly
+            let i = 0;
+            const animationInterval = setInterval(() => {
+                if (!currentChart) { // Stop animation if chart is removed
+                    clearInterval(animationInterval);
+                    return;
+                }
+                if (i >= 500) { // Reset after some time
+                    chartData = generateData();
+                    areaSeries.setData(chartData);
+                    i = 0;
+                    return;
+                }
+                const last = chartData[chartData.length - 1];
+                const nextValue = last.value + (Math.random() - 0.49) * 2.5;
+                const nextData = {
+                    time: last.time + 24 * 60 * 60,
+                    value: nextValue
+                };
+                areaSeries.update(nextData);
+                chartData.push(nextData);
+                currentChart.timeScale().scrollToPosition(i, false);
+                i++;
+            }, 150); // Update every 150ms for a very smooth flow
+
+            window.addEventListener('resize', () => {
+                if(currentChart) {
+                   currentChart.resize(chartContainer.clientWidth, chartContainer.clientHeight);
+                }
+            });
+        }
+        
+        // Initial chart creation
+        setupChart(html.classList.contains('dark'));
+
+    </script>
+</body>
+</html>
